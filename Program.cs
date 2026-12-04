@@ -1,7 +1,10 @@
 using System;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using ImageClassifier.Forms;
 using ImageClassifier.Services;
 
 namespace ImageClassifier
@@ -10,8 +13,9 @@ namespace ImageClassifier
     {
         /// <summary>
         /// Uygulamanın ana giriş noktası.
-        /// --train-test parametresi ile ML.NET model eğitimi ve doğrulaması,
-        /// --verify-services parametresi ile kayıtlı model yükleme, toplu tahmin ve rapor dışa aktarma testleri çalıştırılabilir.
+        /// --train-test: ML.NET model eğitimi ve doğrulamasını çalıştırır.
+        /// --verify-services: Kayıtlı model yükleme, toplu tahmin ve dışa aktarma testlerini yapar.
+        /// --generate-screenshots: Arayüzün Açık Mod, Koyu Mod ve Toplu Tahmin ekran görüntülerini otomatik üretir.
         /// </summary>
         [STAThread]
         static int Main(string[] args)
@@ -28,16 +32,97 @@ namespace ImageClassifier
                 return RunCliVerifyServices();
             }
 
-            using var placeholderForm = new Form
+            if (args != null && args.Any(a => a.Equals("--generate-screenshots", StringComparison.OrdinalIgnoreCase) || a.Equals("-s", StringComparison.OrdinalIgnoreCase)))
             {
-                Text = "YMH 219 - ML.NET Görüntü Sınıflandırma (Motor Hazır - UI 3. Gün) | İsmail Özdemir (250541109)",
-                Width = 860,
-                Height = 500,
-                StartPosition = FormStartPosition.CenterScreen
-            };
+                return GenerateScreenshots();
+            }
 
-            Application.Run(placeholderForm);
+            Application.Run(new MainForm());
             return 0;
+        }
+
+        private static int GenerateScreenshots()
+        {
+            try
+            {
+                Console.WriteLine("[INFO] Ekran görüntüleri oluşturuluyor...");
+                using var form = new MainForm();
+                form.Size = new Size(1220, 740);
+                form.StartPosition = FormStartPosition.Manual;
+                form.Location = new Point(40, 40);
+                form.Show();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(350);
+                Application.DoEvents();
+
+                string screenshotDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "screenshots");
+                Directory.CreateDirectory(screenshotDir);
+
+                // 1. Açık Mod (Ayçiçeği örneği ile)
+                form.ApplyTheme(false);
+                form.ClassifyRandomSample("Aycicegi");
+                form.SwitchTab(0);
+                form.Refresh();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(250);
+
+                using (var bmpLight = new Bitmap(form.Width, form.Height))
+                {
+                    form.DrawToBitmap(bmpLight, new Rectangle(0, 0, form.Width, form.Height));
+                    string lightPath = Path.Combine(screenshotDir, "main_light.png");
+                    bmpLight.Save(lightPath, ImageFormat.Png);
+                    Console.WriteLine($"[OK] Açık mod kaydedildi: {lightPath}");
+                }
+
+                // 2. Koyu Mod (Gül örneği ile)
+                form.ApplyTheme(true);
+                form.ClassifyRandomSample("Gul");
+                form.SwitchTab(0);
+                form.Refresh();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(250);
+
+                using (var bmpDark = new Bitmap(form.Width, form.Height))
+                {
+                    form.DrawToBitmap(bmpDark, new Rectangle(0, 0, form.Width, form.Height));
+                    string darkPath = Path.Combine(screenshotDir, "main_dark.png");
+                    bmpDark.Save(darkPath, ImageFormat.Png);
+                    Console.WriteLine($"[OK] Koyu mod kaydedildi: {darkPath}");
+                }
+
+                // 3. Toplu Tahmin Sekmesi (Lale klasörü ile)
+                form.ApplyTheme(false);
+                string? dsPath = DatasetLoader.ResolveDefaultDatasetPath();
+                if (dsPath != null)
+                {
+                    string tulipDir = Path.Combine(dsPath, "Lale");
+                    if (Directory.Exists(tulipDir))
+                    {
+                        form.RunBatchPrediction(tulipDir, includeSubdirectories: false);
+                    }
+                }
+                form.SwitchTab(1);
+                form.Refresh();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(250);
+
+                using (var bmpBatch = new Bitmap(form.Width, form.Height))
+                {
+                    form.DrawToBitmap(bmpBatch, new Rectangle(0, 0, form.Width, form.Height));
+                    string batchPath = Path.Combine(screenshotDir, "batch_results.png");
+                    bmpBatch.Save(batchPath, ImageFormat.Png);
+                    Console.WriteLine($"[OK] Toplu tahmin ekran görüntüsü kaydedildi: {batchPath}");
+                }
+
+                form.Close();
+                Console.WriteLine("[SUCCESS] Tüm ekran görüntüleri başarıyla üretildi.");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"[ERROR] Ekran görüntüsü üretilemedi: {ex}");
+                return 1;
+            }
         }
 
         private static int RunCliTrainAndTest()
@@ -126,7 +211,6 @@ namespace ImageClassifier
                     Directory.Delete(tempDir, recursive: true);
                 }
 
-                // Geçersiz dosya hata yönetimi testi
                 bool caughtInvalid = false;
                 try
                 {
