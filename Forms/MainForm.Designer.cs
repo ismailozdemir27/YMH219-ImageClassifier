@@ -9,9 +9,9 @@ namespace ImageClassifier.Forms
         private System.Windows.Forms.Label lblHeaderTitle;
         private System.Windows.Forms.Label lblHeaderSubtitle;
         private System.Windows.Forms.Panel pnlTopActions;
-        private System.Windows.Forms.Button btnLoadModel;
-        private System.Windows.Forms.Button btnTrainQuick;
-        private System.Windows.Forms.Button btnThemeToggle;
+        private ImageClassifier.Forms.ModernButton btnLoadModel;
+        private ImageClassifier.Forms.ModernButton btnTrainQuick;
+        private ImageClassifier.Forms.ModernButton btnThemeToggle;
 
         // Ana Bölme (Sol Önizleme + Sağ Sonuçlar)
         private System.Windows.Forms.Panel pnlMainBody;
@@ -21,10 +21,10 @@ namespace ImageClassifier.Forms
         private System.Windows.Forms.Label lblDropHint;
         private System.Windows.Forms.Label lblSelectedFile;
         private System.Windows.Forms.Panel pnlLeftButtons;
-        private System.Windows.Forms.Button btnSelectImage;
+        private ImageClassifier.Forms.ModernButton btnSelectImage;
         private System.Windows.Forms.TableLayoutPanel tblLeftSubButtons;
-        private System.Windows.Forms.Button btnRandomSample;
-        private System.Windows.Forms.Button btnBatchPredict;
+        private ImageClassifier.Forms.ModernButton btnRandomSample;
+        private ImageClassifier.Forms.ModernButton btnBatchPredict;
 
         private System.Windows.Forms.Panel pnlRight;
         private System.Windows.Forms.Panel pnlPredictionCard;
@@ -42,20 +42,20 @@ namespace ImageClassifier.Forms
         private System.Windows.Forms.Panel pnlBatchToolbar;
         private System.Windows.Forms.FlowLayoutPanel flpBatchButtons;
         private System.Windows.Forms.Label lblBatchSummary;
-        private System.Windows.Forms.Button btnExportCsv;
-        private System.Windows.Forms.Button btnExportJson;
-        private System.Windows.Forms.Button btnExportTxt;
-        private System.Windows.Forms.Button btnClearBatch;
+        private ImageClassifier.Forms.ModernButton btnExportCsv;
+        private ImageClassifier.Forms.ModernButton btnExportJson;
+        private ImageClassifier.Forms.ModernButton btnExportTxt;
+        private ImageClassifier.Forms.ModernButton btnClearBatch;
         private System.Windows.Forms.DataGridView dgvBatchResults;
 
         private System.Windows.Forms.TabPage tpTraining;
         private System.Windows.Forms.Panel pnlTrainConfig;
         private System.Windows.Forms.Label lblDatasetFolder;
         private System.Windows.Forms.TextBox txtDatasetPath;
-        private System.Windows.Forms.Button btnBrowseDataset;
+        private ImageClassifier.Forms.ModernButton btnBrowseDataset;
         private System.Windows.Forms.Label lblEpochs;
         private System.Windows.Forms.NumericUpDown numEpochs;
-        private System.Windows.Forms.Button btnStartTraining;
+        private ImageClassifier.Forms.ModernButton btnStartTraining;
         private System.Windows.Forms.Label lblTrainingMetrics;
         private System.Windows.Forms.TextBox txtTrainingLog;
 
@@ -64,6 +64,7 @@ namespace ImageClassifier.Forms
         private System.Windows.Forms.ToolStripStatusLabel lblStatus;
         private System.Windows.Forms.ToolStripStatusLabel lblModelInfo;
         private System.Windows.Forms.ToolStripStatusLabel lblStudentInfo;
+        private System.Windows.Forms.ToolStripProgressBar prgBatch;
 
         protected override void Dispose(bool disposing)
         {
@@ -82,9 +83,9 @@ namespace ImageClassifier.Forms
             this.lblHeaderTitle = new System.Windows.Forms.Label();
             this.lblHeaderSubtitle = new System.Windows.Forms.Label();
             this.pnlTopActions = new System.Windows.Forms.Panel();
-            this.btnLoadModel = new System.Windows.Forms.Button();
-            this.btnTrainQuick = new System.Windows.Forms.Button();
-            this.btnThemeToggle = new System.Windows.Forms.Button();
+            this.btnLoadModel = new ImageClassifier.Forms.ModernButton();
+            this.btnTrainQuick = new ImageClassifier.Forms.ModernButton();
+            this.btnThemeToggle = new ImageClassifier.Forms.ModernButton();
 
             this.pnlMainBody = new System.Windows.Forms.Panel();
             this.pnlLeft = new System.Windows.Forms.Panel();
@@ -93,10 +94,10 @@ namespace ImageClassifier.Forms
             this.lblDropHint = new System.Windows.Forms.Label();
             this.lblSelectedFile = new System.Windows.Forms.Label();
             this.pnlLeftButtons = new System.Windows.Forms.Panel();
-            this.btnSelectImage = new System.Windows.Forms.Button();
+            this.btnSelectImage = new ImageClassifier.Forms.ModernButton();
             this.tblLeftSubButtons = new System.Windows.Forms.TableLayoutPanel();
-            this.btnRandomSample = new System.Windows.Forms.Button();
-            this.btnBatchPredict = new System.Windows.Forms.Button();
+            this.btnRandomSample = new ImageClassifier.Forms.ModernButton();
+            this.btnBatchPredict = new ImageClassifier.Forms.ModernButton();
 
             this.pnlRight = new System.Windows.Forms.Panel();
             this.pnlPredictionCard = new System.Windows.Forms.Panel();
@@ -114,20 +115,20 @@ namespace ImageClassifier.Forms
             this.pnlBatchToolbar = new System.Windows.Forms.Panel();
             this.flpBatchButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.lblBatchSummary = new System.Windows.Forms.Label();
-            this.btnExportCsv = new System.Windows.Forms.Button();
-            this.btnExportJson = new System.Windows.Forms.Button();
-            this.btnExportTxt = new System.Windows.Forms.Button();
-            this.btnClearBatch = new System.Windows.Forms.Button();
+            this.btnExportCsv = new ImageClassifier.Forms.ModernButton();
+            this.btnExportJson = new ImageClassifier.Forms.ModernButton();
+            this.btnExportTxt = new ImageClassifier.Forms.ModernButton();
+            this.btnClearBatch = new ImageClassifier.Forms.ModernButton();
             this.dgvBatchResults = new System.Windows.Forms.DataGridView();
 
             this.tpTraining = new System.Windows.Forms.TabPage();
             this.pnlTrainConfig = new System.Windows.Forms.Panel();
             this.lblDatasetFolder = new System.Windows.Forms.Label();
             this.txtDatasetPath = new System.Windows.Forms.TextBox();
-            this.btnBrowseDataset = new System.Windows.Forms.Button();
+            this.btnBrowseDataset = new ImageClassifier.Forms.ModernButton();
             this.lblEpochs = new System.Windows.Forms.Label();
             this.numEpochs = new System.Windows.Forms.NumericUpDown();
-            this.btnStartTraining = new System.Windows.Forms.Button();
+            this.btnStartTraining = new ImageClassifier.Forms.ModernButton();
             this.lblTrainingMetrics = new System.Windows.Forms.Label();
             this.txtTrainingLog = new System.Windows.Forms.TextBox();
 
@@ -135,6 +136,7 @@ namespace ImageClassifier.Forms
             this.lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblModelInfo = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblStudentInfo = new System.Windows.Forms.ToolStripStatusLabel();
+            this.prgBatch = new System.Windows.Forms.ToolStripProgressBar();
 
             this.pnlTopBar.SuspendLayout();
             this.pnlTopActions.SuspendLayout();
@@ -178,31 +180,31 @@ namespace ImageClassifier.Forms
             this.lblHeaderSubtitle.AutoSize = true;
 
             this.pnlTopActions.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlTopActions.Width = 370;
+            this.pnlTopActions.Width = 420;
             this.pnlTopActions.Controls.Add(this.btnLoadModel);
             this.pnlTopActions.Controls.Add(this.btnTrainQuick);
             this.pnlTopActions.Controls.Add(this.btnThemeToggle);
 
             this.btnLoadModel.Text = "Model Yükle";
-            this.btnLoadModel.Location = new System.Drawing.Point(10, 8);
-            this.btnLoadModel.Size = new System.Drawing.Size(120, 34);
-            this.btnLoadModel.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnLoadModel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLoadModel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLoadModel.IconGlyph = "";
+            this.btnLoadModel.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnLoadModel.Location = new System.Drawing.Point(6, 7);
+            this.btnLoadModel.Size = new System.Drawing.Size(138, 36);
+            this.btnLoadModel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
             this.btnTrainQuick.Text = "Model Eğit";
-            this.btnTrainQuick.Location = new System.Drawing.Point(138, 8);
-            this.btnTrainQuick.Size = new System.Drawing.Size(110, 34);
-            this.btnTrainQuick.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnTrainQuick.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTrainQuick.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnTrainQuick.IconGlyph = "";
+            this.btnTrainQuick.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnTrainQuick.Location = new System.Drawing.Point(152, 7);
+            this.btnTrainQuick.Size = new System.Drawing.Size(128, 36);
+            this.btnTrainQuick.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
             this.btnThemeToggle.Text = "Koyu Mod";
-            this.btnThemeToggle.Location = new System.Drawing.Point(256, 8);
-            this.btnThemeToggle.Size = new System.Drawing.Size(105, 34);
-            this.btnThemeToggle.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnThemeToggle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnThemeToggle.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnThemeToggle.IconGlyph = "";
+            this.btnThemeToggle.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnThemeToggle.Location = new System.Drawing.Point(288, 7);
+            this.btnThemeToggle.Size = new System.Drawing.Size(124, 36);
+            this.btnThemeToggle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
             // ----------------------------------------------------
             // pnlMainBody
@@ -246,20 +248,21 @@ namespace ImageClassifier.Forms
             this.lblSelectedFile.AutoEllipsis = true;
 
             this.pnlLeftButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlLeftButtons.Height = 96;
-            this.pnlLeftButtons.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.pnlLeftButtons.Height = 108;
+            this.pnlLeftButtons.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
             this.pnlLeftButtons.Controls.Add(this.tblLeftSubButtons);
             this.pnlLeftButtons.Controls.Add(this.btnSelectImage);
 
             this.btnSelectImage.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnSelectImage.Height = 42;
+            this.btnSelectImage.Height = 46;
             this.btnSelectImage.Text = "Görüntü Seç ve Tahmin Et...";
-            this.btnSelectImage.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnSelectImage.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSelectImage.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSelectImage.IconGlyph = "";
+            this.btnSelectImage.Variant = ImageClassifier.Forms.ButtonVariant.Primary;
+            this.btnSelectImage.CornerRadius = 10;
+            this.btnSelectImage.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
 
             this.tblLeftSubButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.tblLeftSubButtons.Height = 38;
+            this.tblLeftSubButtons.Height = 44;
             this.tblLeftSubButtons.ColumnCount = 2;
             this.tblLeftSubButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tblLeftSubButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -267,16 +270,18 @@ namespace ImageClassifier.Forms
             this.tblLeftSubButtons.Controls.Add(this.btnBatchPredict, 1, 0);
 
             this.btnRandomSample.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnRandomSample.Margin = new System.Windows.Forms.Padding(0, 2, 5, 2);
             this.btnRandomSample.Text = "Rastgele Örnek Test";
-            this.btnRandomSample.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnRandomSample.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRandomSample.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnRandomSample.IconGlyph = "";
+            this.btnRandomSample.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnRandomSample.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
 
             this.btnBatchPredict.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnBatchPredict.Margin = new System.Windows.Forms.Padding(5, 2, 0, 2);
             this.btnBatchPredict.Text = "Klasör Tara (Toplu)";
-            this.btnBatchPredict.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnBatchPredict.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBatchPredict.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnBatchPredict.IconGlyph = "";
+            this.btnBatchPredict.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnBatchPredict.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
 
             // ----------------------------------------------------
             // pnlRight (Tahmin Kartı + Sekmeler)
@@ -346,7 +351,7 @@ namespace ImageClassifier.Forms
             this.tpBatchResults.Controls.Add(this.pnlBatchToolbar);
 
             this.pnlBatchToolbar.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlBatchToolbar.Height = 42;
+            this.pnlBatchToolbar.Height = 46;
             this.pnlBatchToolbar.Controls.Add(this.lblBatchSummary);
             this.pnlBatchToolbar.Controls.Add(this.flpBatchButtons);
 
@@ -354,7 +359,7 @@ namespace ImageClassifier.Forms
             this.flpBatchButtons.AutoSize = true;
             this.flpBatchButtons.WrapContents = false;
             this.flpBatchButtons.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
-            this.flpBatchButtons.Padding = new System.Windows.Forms.Padding(0, 5, 0, 0);
+            this.flpBatchButtons.Padding = new System.Windows.Forms.Padding(0, 4, 0, 0);
             this.flpBatchButtons.Controls.Add(this.btnExportCsv);
             this.flpBatchButtons.Controls.Add(this.btnExportJson);
             this.flpBatchButtons.Controls.Add(this.btnExportTxt);
@@ -366,24 +371,32 @@ namespace ImageClassifier.Forms
             this.lblBatchSummary.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
             this.btnExportCsv.Text = "CSV";
-            this.btnExportCsv.Size = new System.Drawing.Size(60, 28);
-            this.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportCsv.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportCsv.IconGlyph = "";
+            this.btnExportCsv.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnExportCsv.Size = new System.Drawing.Size(72, 32);
+            this.btnExportCsv.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnExportCsv.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
 
             this.btnExportJson.Text = "JSON";
-            this.btnExportJson.Size = new System.Drawing.Size(64, 28);
-            this.btnExportJson.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportJson.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportJson.IconGlyph = "";
+            this.btnExportJson.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnExportJson.Size = new System.Drawing.Size(80, 32);
+            this.btnExportJson.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnExportJson.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
 
             this.btnExportTxt.Text = "TXT";
-            this.btnExportTxt.Size = new System.Drawing.Size(60, 28);
-            this.btnExportTxt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportTxt.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportTxt.IconGlyph = "";
+            this.btnExportTxt.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnExportTxt.Size = new System.Drawing.Size(72, 32);
+            this.btnExportTxt.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnExportTxt.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
 
             this.btnClearBatch.Text = "Temizle";
-            this.btnClearBatch.Size = new System.Drawing.Size(72, 28);
-            this.btnClearBatch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnClearBatch.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClearBatch.IconGlyph = "";
+            this.btnClearBatch.Variant = ImageClassifier.Forms.ButtonVariant.Danger;
+            this.btnClearBatch.Size = new System.Drawing.Size(94, 32);
+            this.btnClearBatch.Margin = new System.Windows.Forms.Padding(0);
+            this.btnClearBatch.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
 
             this.dgvBatchResults.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvBatchResults.AllowUserToAddRows = false;
@@ -419,10 +432,12 @@ namespace ImageClassifier.Forms
             this.txtDatasetPath.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 
             this.btnBrowseDataset.Text = "Gözat...";
-            this.btnBrowseDataset.Location = new System.Drawing.Point(530, 26);
-            this.btnBrowseDataset.Size = new System.Drawing.Size(90, 28);
+            this.btnBrowseDataset.IconGlyph = "";
+            this.btnBrowseDataset.Variant = ImageClassifier.Forms.ButtonVariant.Secondary;
+            this.btnBrowseDataset.Location = new System.Drawing.Point(526, 24);
+            this.btnBrowseDataset.Size = new System.Drawing.Size(98, 30);
             this.btnBrowseDataset.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            this.btnBrowseDataset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnBrowseDataset.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
 
             this.lblEpochs.Text = "Epoch Sayısı:";
             this.lblEpochs.Location = new System.Drawing.Point(2, 64);
@@ -435,11 +450,11 @@ namespace ImageClassifier.Forms
             this.numEpochs.Value = 30;
 
             this.btnStartTraining.Text = "Eğitimi Başlat (Transfer Learning)";
-            this.btnStartTraining.Location = new System.Drawing.Point(185, 58);
-            this.btnStartTraining.Size = new System.Drawing.Size(250, 30);
+            this.btnStartTraining.IconGlyph = "";
+            this.btnStartTraining.Variant = ImageClassifier.Forms.ButtonVariant.Primary;
+            this.btnStartTraining.Location = new System.Drawing.Point(185, 57);
+            this.btnStartTraining.Size = new System.Drawing.Size(280, 32);
             this.btnStartTraining.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnStartTraining.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStartTraining.Cursor = System.Windows.Forms.Cursors.Hand;
 
             this.lblTrainingMetrics.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblTrainingMetrics.Height = 28;
@@ -457,6 +472,7 @@ namespace ImageClassifier.Forms
             this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
                 this.lblStatus,
                 this.lblModelInfo,
+                this.prgBatch,
                 this.lblStudentInfo
             });
 
@@ -467,6 +483,10 @@ namespace ImageClassifier.Forms
             this.lblModelInfo.Text = "Model: Yükleniyor...";
             this.lblModelInfo.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
             this.lblModelInfo.Padding = new System.Windows.Forms.Padding(4, 0, 8, 0);
+
+            this.prgBatch.Size = new System.Drawing.Size(160, 16);
+            this.prgBatch.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
+            this.prgBatch.Visible = false;
 
             this.lblStudentInfo.Spring = true;
             this.lblStudentInfo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;

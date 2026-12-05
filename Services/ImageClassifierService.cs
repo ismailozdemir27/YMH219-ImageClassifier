@@ -264,7 +264,8 @@ namespace ImageClassifier.Services
         public List<ClassificationResult> PredictBatch(
             string folderPath,
             bool includeSubdirectories = false,
-            Action<int, int, ClassificationResult>? onItemProcessed = null)
+            Action<int, int, ClassificationResult>? onItemProcessed = null,
+            System.Threading.CancellationToken cancellationToken = default)
         {
             if (!IsModelLoaded)
             {
@@ -285,6 +286,7 @@ namespace ImageClassifier.Services
             var results = new List<ClassificationResult>(imageFiles.Count);
             for (int i = 0; i < imageFiles.Count; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     var res = PredictSingle(imageFiles[i]);

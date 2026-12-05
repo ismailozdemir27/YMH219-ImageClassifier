@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ImageClassifier.Models;
@@ -20,6 +21,7 @@ namespace ImageClassifier.Forms
         private bool _isDarkMode = false;
         private bool _isTraining = false;
         private string? _datasetDirectory;
+        private CancellationTokenSource? _batchCts;
 
         // Renk Paletleri
         private static readonly Color LightBg = Color.FromArgb(248, 250, 252);
@@ -91,7 +93,16 @@ namespace ImageClassifier.Forms
             // Sol Panel Butonları
             btnSelectImage.Click += (s, e) => OpenSelectImageDialog();
             btnRandomSample.Click += (s, e) => ClassifyRandomSample();
-            btnBatchPredict.Click += (s, e) => OpenBatchPredictDialog();
+            btnBatchPredict.Click += (s, e) =>
+            {
+                if (_batchCts != null)
+                {
+                    _batchCts.Cancel();
+                    lblStatus.Text = "Toplu tahmin durduruluyor...";
+                    return;
+                }
+                OpenBatchPredictDialog();
+            };
 
             // Sürükle & Bırak
             pnlPreviewFrame.DragEnter += Preview_DragEnter;
@@ -127,6 +138,7 @@ namespace ImageClassifier.Forms
 
             this.FormClosing += (s, e) =>
             {
+                _batchCts?.Cancel();
                 picPreview.Image?.Dispose();
                 _classifierService.Dispose();
             };
@@ -335,10 +347,71 @@ namespace ImageClassifier.Forms
 
             if (fbd.ShowDialog() == DialogResult.OK)
             {
-                RunBatchPrediction(fbd.SelectedPath, includeSubdirectories: true);
+                _ = RunBatchPredictionAsync(fbd.SelectedPath, includeSubdirectories: true);
             }
         }
 
+        /// <summary>
+        /// Toplu tahmini arka plan iş parçacığında çalıştırır; arayüz donmaz,
+        /// durum çubuğunda ilerleme gösterilir ve işlem "Taramayı Durdur" ile iptal edilebilir.
+        /// </summary>
+        public async Task RunBatchPredictionAsync(string folderPath, bool includeSubdirectories = true)
+        {
+            if (_batchCts != null || _isTraining) return;
+
+            var cts = new CancellationTokenSource();
+            _batchCts = cts;
+            SetBatchRunningState(true);
+            _batchResults.Clear();
+            dgvBatchResults.Rows.Clear();
+            lblBatchSummary.Text = "Toplu tahmin sürüyor...";
+            lblStatus.Text = "Klasör taranıyor ve görüntüler sınıflandırılıyor...";
+
+            IProgress<(int Done, int Total)> progress = new Progress<(int Done, int Total)>(p =>
+            {
+                if (IsDisposed || _batchCts != cts) return;
+                prgBatch.Maximum = Math.Max(1, p.Total);
+                prgBatch.Value = Math.Min(p.Done, prgBatch.Maximum);
+                lblStatus.Text = $"Toplu tahmin: {p.Done}/{p.Total} görüntü işlendi...";
+            });
+
+            try
+            {
+                var results = await Task.Run(() => _classifierService.PredictBatch(
+                    folderPath,
+                    includeSubdirectories,
+                    (done, total, _) => progress.Report((done, total)),
+                    cts.Token));
+
+                if (IsDisposed) return;
+                ShowBatchResults(results);
+            }
+            catch (OperationCanceledException)
+            {
+                if (IsDisposed) return;
+                lblBatchSummary.Text = "Toplu tahmin iptal edildi.";
+                lblStatus.Text = "Toplu tahmin kullanıcı tarafından durduruldu.";
+            }
+            catch (Exception ex)
+            {
+                if (IsDisposed) return;
+                lblStatus.Text = "Toplu tahmin sırasında hata oluştu.";
+                MessageBox.Show($"Toplu tahmin hatası: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _batchCts = null;
+                cts.Dispose();
+                if (!IsDisposed)
+                {
+                    SetBatchRunningState(false);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Senkron toplu tahmin (otomatik ekran görüntüsü üretimi gibi arayüzsüz senaryolar için).
+        /// </summary>
         public void RunBatchPrediction(string folderPath, bool includeSubdirectories = true)
         {
             try
@@ -350,20 +423,7 @@ namespace ImageClassifier.Forms
                 dgvBatchResults.Rows.Clear();
 
                 var results = _classifierService.PredictBatch(folderPath, includeSubdirectories);
-                foreach (var r in results)
-                {
-                    AddResultToGrid(r);
-                }
-
-                if (results.Count > 0)
-                {
-                    ClassifyImageFile(results[0].ImagePath, recordInHistory: false);
-                }
-
-                double avgConf = results.Count > 0 ? results.Average(r => r.TopConfidence) * 100.0 : 0.0;
-                lblBatchSummary.Text = $"{results.Count} görüntü • Ort. Güven: %{avgConf:F1}";
-                lblStatus.Text = $"Toplu tahmin tamamlandı: {results.Count} görüntü.";
-                tabResults.SelectedTab = tpBatchResults;
+                ShowBatchResults(results);
             }
             catch (Exception ex)
             {
@@ -373,6 +433,57 @@ namespace ImageClassifier.Forms
             {
                 Cursor = Cursors.Default;
             }
+        }
+
+        private void ShowBatchResults(List<ClassificationResult> results)
+        {
+            dgvBatchResults.SuspendLayout();
+            try
+            {
+                foreach (var r in results)
+                {
+                    AddResultToGrid(r);
+                }
+            }
+            finally
+            {
+                dgvBatchResults.ResumeLayout();
+            }
+
+            if (results.Count > 0)
+            {
+                ClassifyImageFile(results[0].ImagePath, recordInHistory: false);
+            }
+
+            double avgConf = results.Count > 0 ? results.Average(r => r.TopConfidence) * 100.0 : 0.0;
+            lblBatchSummary.Text = $"{results.Count} görüntü • Ort. Güven: %{avgConf:F1}";
+            lblStatus.Text = $"Toplu tahmin tamamlandı: {results.Count} görüntü.";
+            tabResults.SelectedTab = tpBatchResults;
+        }
+
+        private void SetBatchRunningState(bool running)
+        {
+            Cursor = running ? Cursors.AppStarting : Cursors.Default;
+
+            btnSelectImage.Enabled = !running;
+            btnRandomSample.Enabled = !running;
+            btnLoadModel.Enabled = !running;
+            btnStartTraining.Enabled = !running && !_isTraining;
+            btnExportCsv.Enabled = !running;
+            btnExportJson.Enabled = !running;
+            btnExportTxt.Enabled = !running;
+            btnClearBatch.Enabled = !running;
+            pnlPreviewFrame.AllowDrop = !running;
+            picPreview.AllowDrop = !running;
+
+            // Tarama sırasında aynı buton "Durdur" olarak çalışır
+            btnBatchPredict.Text = running ? "Taramayı Durdur" : "Klasör Tara (Toplu)";
+            btnBatchPredict.IconGlyph = running ? "" : "";
+            btnBatchPredict.Variant = running ? ButtonVariant.Danger : ButtonVariant.Secondary;
+            ApplyButtonPalette(btnBatchPredict);
+
+            prgBatch.Value = 0;
+            prgBatch.Visible = running;
         }
 
         private void AddResultToGrid(ClassificationResult result)
@@ -472,6 +583,8 @@ namespace ImageClassifier.Forms
             _isTraining = true;
             btnStartTraining.Enabled = false;
             btnSelectImage.Enabled = false;
+            btnRandomSample.Enabled = false;
+            btnLoadModel.Enabled = false;
             btnBatchPredict.Enabled = false;
             txtTrainingLog.Clear();
 
@@ -505,6 +618,8 @@ namespace ImageClassifier.Forms
                 _isTraining = false;
                 btnStartTraining.Enabled = true;
                 btnSelectImage.Enabled = true;
+                btnRandomSample.Enabled = true;
+                btnLoadModel.Enabled = true;
                 btnBatchPredict.Enabled = true;
             }
         }
@@ -608,9 +723,7 @@ namespace ImageClassifier.Forms
             lblHeaderSubtitle.ForeColor = subText;
 
             btnThemeToggle.Text = isDark ? "Açık Mod" : "Koyu Mod";
-            StyleSecondaryButton(btnThemeToggle, card, text, border);
-            StyleSecondaryButton(btnLoadModel, card, text, border);
-            StyleSecondaryButton(btnTrainQuick, card, text, border);
+            btnThemeToggle.IconGlyph = isDark ? "" : "";
 
             pnlMainBody.BackColor = bg;
             pnlLeft.BackColor = bg;
@@ -618,13 +731,6 @@ namespace ImageClassifier.Forms
             picPreview.BackColor = subBg;
             lblDropHint.ForeColor = subText;
             lblSelectedFile.ForeColor = subText;
-
-            btnSelectImage.BackColor = accent;
-            btnSelectImage.ForeColor = Color.White;
-            btnSelectImage.FlatAppearance.BorderColor = accent;
-
-            StyleSecondaryButton(btnRandomSample, card, text, border);
-            StyleSecondaryButton(btnBatchPredict, card, text, border);
 
             pnlRight.BackColor = bg;
             pnlPredictionCard.BackColor = card;
@@ -649,10 +755,6 @@ namespace ImageClassifier.Forms
             tpBatchResults.BackColor = card;
             pnlBatchToolbar.BackColor = card;
             lblBatchSummary.ForeColor = text;
-            StyleSecondaryButton(btnExportCsv, subBg, text, border);
-            StyleSecondaryButton(btnExportJson, subBg, text, border);
-            StyleSecondaryButton(btnExportTxt, subBg, text, border);
-            StyleSecondaryButton(btnClearBatch, subBg, text, border);
 
             dgvBatchResults.BackgroundColor = card;
             dgvBatchResults.GridColor = border;
@@ -676,22 +778,73 @@ namespace ImageClassifier.Forms
             txtTrainingLog.BackColor = subBg;
             txtTrainingLog.ForeColor = text;
 
-            StyleSecondaryButton(btnBrowseDataset, subBg, text, border);
-            btnStartTraining.BackColor = accent;
-            btnStartTraining.ForeColor = Color.White;
-            btnStartTraining.FlatAppearance.BorderColor = accent;
-
             statusStrip.BackColor = card;
             statusStrip.ForeColor = subText;
+
+            foreach (var btn in AllButtons())
+            {
+                ApplyButtonPalette(btn);
+            }
 
             lstConfidenceBars.Invalidate();
         }
 
-        private static void StyleSecondaryButton(Button btn, Color bg, Color fg, Color border)
+        private IEnumerable<ModernButton> AllButtons()
         {
-            btn.BackColor = bg;
-            btn.ForeColor = fg;
-            btn.FlatAppearance.BorderColor = border;
+            return new[]
+            {
+                btnLoadModel, btnTrainQuick, btnThemeToggle,
+                btnSelectImage, btnRandomSample, btnBatchPredict,
+                btnExportCsv, btnExportJson, btnExportTxt, btnClearBatch,
+                btnBrowseDataset, btnStartTraining
+            };
+        }
+
+        /// <summary>
+        /// Butonun türüne (Birincil / İkincil / Tehlike) ve aktif temaya göre
+        /// normal, üzerine gelme, basılma ve pasif durum renklerini uygular.
+        /// </summary>
+        private void ApplyButtonPalette(ModernButton btn)
+        {
+            bool d = _isDarkMode;
+            Color disabledBack = d ? Color.FromArgb(30, 41, 59) : Color.FromArgb(241, 245, 249);
+            Color disabledText = d ? Color.FromArgb(100, 116, 139) : Color.FromArgb(148, 163, 184);
+
+            switch (btn.Variant)
+            {
+                case ButtonVariant.Primary:
+                    btn.SetPalette(
+                        normal: d ? DarkAccent : LightAccent,
+                        hover: d ? Color.FromArgb(37, 99, 235) : Color.FromArgb(29, 78, 216),
+                        pressed: d ? Color.FromArgb(29, 78, 216) : Color.FromArgb(30, 64, 175),
+                        text: Color.White,
+                        border: d ? DarkAccent : LightAccent,
+                        disabledBack: disabledBack,
+                        disabledText: disabledText);
+                    break;
+
+                case ButtonVariant.Danger:
+                    btn.SetPalette(
+                        normal: d ? DarkCardBg : LightCardBg,
+                        hover: d ? Color.FromArgb(69, 26, 26) : Color.FromArgb(254, 242, 242),
+                        pressed: d ? Color.FromArgb(91, 33, 33) : Color.FromArgb(254, 226, 226),
+                        text: d ? Color.FromArgb(248, 113, 113) : Color.FromArgb(220, 38, 38),
+                        border: d ? Color.FromArgb(127, 29, 29) : Color.FromArgb(254, 202, 202),
+                        disabledBack: disabledBack,
+                        disabledText: disabledText);
+                    break;
+
+                default:
+                    btn.SetPalette(
+                        normal: d ? DarkCardBg : LightCardBg,
+                        hover: d ? Color.FromArgb(51, 65, 85) : Color.FromArgb(239, 246, 255),
+                        pressed: d ? Color.FromArgb(71, 85, 105) : Color.FromArgb(219, 234, 254),
+                        text: d ? DarkText : LightText,
+                        border: d ? DarkBorder : Color.FromArgb(203, 213, 225),
+                        disabledBack: disabledBack,
+                        disabledText: disabledText);
+                    break;
+            }
         }
 
         private static string FormatDisplayLabel(string rawLabel)
