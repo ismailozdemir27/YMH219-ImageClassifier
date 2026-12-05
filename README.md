@@ -40,6 +40,7 @@ Föy gereksinimleri doğrultusunda veri seti ve eğitim ortamı detayları aşa�
 * **Model Mimarisi:** `MobileNetV2` (ML.NET `ImageClassificationTrainer` ile Transfer Learning).
 * **Eğitim Ortamı:** CPU üzerinde (oneDNN + AVX2 hızlandırmalı TensorFlow arka ucu), 30 Epoch, Batch Size = 10, Learning Rate = 0.01.
 * **Eğitim Performansı:** Yaklaşık **18.0 saniye** eğitim süresi, **%86.67 MicroAccuracy** ve **%85.42 MacroAccuracy** doğrulama başarısı.
+* **Tüm Veri Seti Üzerinde Test (Kayıtlı Model):** 100 görüntünün **98'i doğru (%98)** sınıflandırılmıştır — Lale 25/25, Papatya 25/25, Ayçiçeği 24/25, Gül 24/25. Görüntü başına ortalama çıkarım süresi **~19 ms**'dir (ilk tahmin, modelin ısınması nedeniyle ~0,5 sn sürer). *Not: Görüntülerin ~%80'i eğitimde kullanıldığından bu değer, yalnızca doğrulama setine ait %86,67 değerinden daha iyimserdir.*
 * **Kayıtlı Model:** Eğitilmiş model `Models/image_classifier_model.zip` (~21.8 MB) olarak proje ile birlikte sunulmaktadır; kullanıcılar ayrıca arayüzdeki **"Model Eğit"** sekmesinden kendi seçtikleri herhangi bir etiketli klasör ile yeniden model eğitebilirler.
 
 ---
@@ -77,7 +78,8 @@ YMH219-ImageClassifier/
 │   └── ReportExportService.cs       # CSV, JSON ve TXT tahmin raporu dışa aktarma
 ├── Forms/
 │   ├── MainForm.cs                  # UI olay yönetimi, sürükle-bırak, tema, grafik bar çizimi
-│   └── MainForm.Designer.cs         # Responsive WinForms form yerleşim tanımı
+│   ├── MainForm.Designer.cs         # Responsive WinForms form yerleşim tanımı
+│   └── ModernButton.cs              # Yuvarlak köşeli, ikonlu, durum renkli özel buton kontrolü
 ├── screenshots/                     # Gerçek uygulama ekran görüntüleri
 ├── Program.cs                       # Giriş noktası ve CLI test/ekran görüntüsü komutları
 └── ImageClassifier.csproj           # .NET 8 x64 proje dosyası
@@ -99,6 +101,8 @@ YMH219-ImageClassifier/
 - [x] **Klasördeki Tüm Görüntüleri Toplu Tahmin Etme (Batch Prediction):** Seçilen klasördeki tüm görüntüleri tarayıp `DataGridView` tablosunda listeleme; satıra çift tıklayarak görseli inceleme.
 - [x] **Tahmin Sonuçlarını Dosyaya Kaydetme:** Toplu tahmin veya tekil tahmin geçmişini **CSV** (Excel uyumlu UTF-8 BOM), **JSON** ve **TXT** rapor formatlarında dışa aktarma.
 - [x] **Ek Kullanılabilirlik Özellikleri:** Rastgele örnek test butonu, Açık/Koyu tema (`Dark Mode`) geçişi, uygulama içi model eğitim sekmesi ve canlı eğitim günlüğü.
+- [x] **Donmayan Toplu Tahmin:** Klasör taraması arka plan iş parçacığında (`Task.Run`) çalışır; durum çubuğunda ilerleme çubuğu ve `x/y` sayacı gösterilir, tarama sırasında **"Taramayı Durdur"** ile iptal edilebilir (`CancellationToken`).
+- [x] **Modern Buton Tasarımı:** Özel `ModernButton` kontrolü ile yuvarlak köşeli, Segoe MDL2 ikonlu butonlar; üzerine gelme / basılma / pasif durum renkleri, birincil (mavi), ikincil ve tehlike (kırmızı "Temizle") türleri. Açık ve koyu temada otomatik renklendirilir.
 
 ---
 
@@ -106,7 +110,7 @@ YMH219-ImageClassifier/
 
 ### Gereksinimler
 * Windows 10 / 11 (x64)
-* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (veya daha yeni bir SDK + .NET 8 Desktop Runtime)
 
 ### Adım 1: Depoyu Klonlayın
 ```bash
