@@ -40,7 +40,7 @@ Föy gereksinimleri doğrultusunda veri seti ve eğitim ortamı detayları aşa�
 * **Model Mimarisi:** `MobileNetV2` (ML.NET `ImageClassificationTrainer` ile Transfer Learning).
 * **Eğitim Ortamı:** CPU üzerinde (oneDNN + AVX2 hızlandırmalı TensorFlow arka ucu), 30 Epoch, Batch Size = 10, Learning Rate = 0.01.
 * **Eğitim Performansı:** Yaklaşık **18.0 saniye** eğitim süresi, **%86.67 MicroAccuracy** ve **%85.42 MacroAccuracy** doğrulama başarısı.
-* **Tüm Veri Seti Üzerinde Test (Kayıtlı Model):** 100 görüntünün **98'i doğru (%98)** sınıflandırılmıştır — Lale 25/25, Papatya 25/25, Ayçiçeği 24/25, Gül 24/25. Görüntü başına ortalama çıkarım süresi **~19 ms**'dir (ilk tahmin, modelin ısınması nedeniyle ~0,5 sn sürer). *Not: Görüntülerin ~%80'i eğitimde kullanıldığından bu değer, yalnızca doğrulama setine ait %86,67 değerinden daha iyimserdir.*
+* **Tüm Veri Seti Üzerinde Test (Kayıtlı Model):** 100 görüntünün **98'i doğru (%98)** sınıflandırılmıştır — Lale 25/25, Papatya 25/25, Ayçiçeği 24/25, Gül 24/25 (hatalı tahminler: `Aycicegi_13` → Papatya, `Gul_14` → Ayçiçeği). `--verify-services` testi de başarıyla geçmektedir. Görüntü başına ortalama çıkarım süresi **~19 ms**'dir (ilk tahmin, modelin ısınması nedeniyle ~0,5 sn sürer). *Not: Görüntülerin ~%80'i eğitimde kullanıldığından bu değer, yalnızca doğrulama setine ait %86,67 değerinden daha iyimserdir.*
 * **Kayıtlı Model:** Eğitilmiş model `Models/image_classifier_model.zip` (~21.8 MB) olarak proje ile birlikte sunulmaktadır; kullanıcılar ayrıca arayüzdeki **"Model Eğit"** sekmesinden kendi seçtikleri herhangi bir etiketli klasör ile yeniden model eğitebilirler.
 
 ---
@@ -110,7 +110,7 @@ YMH219-ImageClassifier/
 
 ### Gereksinimler
 * Windows 10 / 11 (x64)
-* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (veya daha yeni bir SDK + .NET 8 Desktop Runtime)
+* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) veya daha yeni bir SDK + .NET 8 Desktop Runtime (.NET 10 SDK ile test edilmiştir)
 
 ### Adım 1: Depoyu Klonlayın
 ```bash
