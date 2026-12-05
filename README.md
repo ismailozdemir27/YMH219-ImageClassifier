@@ -25,7 +25,7 @@ Bu proje, **Microsoft ML.NET** ve **Windows Forms (.NET 8)** kullanılarak geli�
 ## 3. Geliştirme Süreci (Aşamalı Plan)
 
 * [x] **1. Gün:** Proje iskeleti, `.gitignore`, ML.NET NuGet paket yapılandırması, veri modelleri (`ImageData`, `ImagePrediction`, `DatasetSummary`) ve 4 kategorili çiçek veri setinin (`Papatya`, `Gul`, `Aycicegi`, `Lale`) hazırlanması.
-* [ ] **2. Gün:** ML.NET model eğitim, değerlendirme, tahmin ve toplu klasör tarama servislerinin geliştirilmesi.
+* [x] **2. Gün:** ML.NET (`MobilenetV2`) Transfer Learning model eğitim/tahmin servisi (`ImageClassifierService`), eğitilmiş model (`image_classifier_model.zip`), toplu klasör tahmin ve CSV/JSON/TXT rapor dışa aktarma servislerinin (`ReportExportService`) geliştirilmesi.
 * [ ] **3. Gün:** WinForms kullanıcı arayüzü, skor grafikleri, ekran görüntüleri, final dokümantasyon ve sürüm paketi.
 
 ---
